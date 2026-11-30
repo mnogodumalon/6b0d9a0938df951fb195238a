@@ -1,0 +1,30 @@
+{
+  "pages": {
+    "en": {
+      "Aktiv": "Active",
+      "Aktive Kategorien": "Active categories",
+      "Alle Meldungen sind geprüft.": "All reports have been reviewed.",
+      "Alles geprüft — {0} im Atlas.": "All reviewed — {0} in the Atlas.",
+      "Alles geprüft — {0} ist als veraltet markiert.": "All reviewed — {0} is marked as outdated.",
+      "Als veraltet markieren": "Mark as outdated",
+      "Geprüft": "Reviewed",
+      "Inaktiv": "Inactive",
+      "Kategorie": "Category",
+      "Lege die erste Kategorie an, z. B. „E-Auto-Ladestellen“.": "Create the first category, e.g. \"EV charging stations\".",
+      "Meldung prüfen": "Review report",
+      "Neu": "New",
+      "Neu & ungeprüft": "New & unreviewed",
+      "Neue Kategorie": "New category",
+      "Neue Meldungen": "New reports",
+      "Noch keine Standorte — melde den ersten oder teile den Link zum Formular.": "No locations yet — report the first one or share the link to the form.",
+      "Nur neue Meldungen": "New reports only",
+      "Nur veraltete Standorte": "Outdated locations only",
+      "Prüfen": "Review",
+      "Standort melden": "Report location",
+      "Standorte je Kategorie": "Locations by category",
+      "Veraltet": "Outdated",
+      "{0} wartet auf deine Prüfung.": "{0} is awaiting your review."
+    }
+  },
+  "v": 1
+}

@@ -1,0 +1,21 @@
+{
+  "entities": {
+    "Kategorien": {
+      "placeholders_set": 3,
+      "defaults_keys": [
+        "status"
+      ],
+      "computed_keys": [],
+      "reason": "Reine Stammdaten ohne numerische Felder, daher keine Formeln."
+    },
+    "Standorte": {
+      "placeholders_set": 12,
+      "defaults_keys": [
+        "entdeckt_am",
+        "bearbeitungsstatus"
+      ],
+      "computed_keys": [],
+      "reason": "Keine Formeln, da Standorte reine Stammdaten ohne numerische Felder oder Datumspaare sind."
+    }
+  }
+}

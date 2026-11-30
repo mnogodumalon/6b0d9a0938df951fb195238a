@@ -1,0 +1,250 @@
+{
+  "version": 1,
+  "language": "de",
+  "understanding": {
+    "summary": "Crowd-Atlas sammelt Informationen zu geografisch verteilten Objekten. Jeder kann über ein einfaches öffentliches Formular einen entdeckten Standort mit Kategorie, Position auf der Karte, Adresse, Beschreibung und Notizen melden. Die Kategorien (Zwecke wie barrierefreie Gastronomie, Straßenschäden, E-Auto-Ladestellen, Fotoplätze, Aussichtspunkte) pflegt das Team in einem eigenen Bereich und kann sie jederzeit erweitern. Das Team prüft neue Meldungen und markiert veraltete Einträge. So entsteht ein regionales Verzeichnis und ein geografischer Atlas.",
+    "outside_users": [
+      {
+        "who": "Melder (Bürger, Entdecker)",
+        "does": "melden Standorte mit Kategorie, Position, Beschreibung und Notizen über das öffentliche Formular"
+      }
+    ],
+    "roles": [
+      "Team (Kartenpflege)",
+      "Administrator"
+    ],
+    "main_tasks": [
+      "Standort melden",
+      "Meldungen prüfen",
+      "Kategorien pflegen"
+    ],
+    "platform_roles": [
+      {
+        "persona": "Team (Kartenpflege)",
+        "role": "datenverarbeitung",
+        "apps": [
+          "standorte",
+          "kategorien"
+        ]
+      },
+      {
+        "persona": "Administrator",
+        "role": "administrator",
+        "apps": [
+          "standorte",
+          "kategorien"
+        ]
+      }
+    ],
+    "wish_kind": "plain",
+    "wish_signals": []
+  },
+  "flows": [
+    {
+      "slug": "standort-melden",
+      "label": {
+        "de": "Standort melden",
+        "en": "Report a location"
+      },
+      "description": "Das Team erfasst einen entdeckten Standort mit Kategorie, Position, Adresse und Beschreibung. Der Status wird vom System auf Neu gesetzt.",
+      "priority": "must",
+      "writes": [
+        {
+          "entity": "standorte",
+          "op": "create",
+          "when": "always",
+          "fields": {
+            "titel": "user",
+            "kategorie": "picked",
+            "position": "user",
+            "strasse": "user",
+            "hausnummer": "user",
+            "postleitzahl": "user",
+            "ort": "user",
+            "beschreibung": "user",
+            "notizen": "user",
+            "entdeckt_am": "user",
+            "melder_vorname": "user",
+            "melder_nachname": "user",
+            "melder_email": "user",
+            "bearbeitungsstatus": "fixed:neu"
+          },
+          "multiple": false,
+          "needs": {},
+          "defaults": []
+        }
+      ],
+      "required": [],
+      "brief": "# Flow `standort-melden` — Standort melden\nDas Team erfasst einen entdeckten Standort mit Kategorie, Position, Adresse und Beschreibung. Der Status wird vom System auf Neu gesetzt.\n\n## Your hook — import it, never rebuild what it owns\n`import { useStandortMeldenFlow } from '@/lib/journey/flows/StandortMelden';` — generated from the Schreibliste below. It OWNS the form(s), one record search per picked field (columns and filter from the plan) and the submit plan with every fixed and derived value. You compose: `flow.forms.<entity>` for <Bound>/<Field>, `{...flow.picks.<field>.select} {...flow.pick('<field>')}` (or `flow.pickMany` for a multi pick) for <EntitySelectStep>, `flow.validateStep(n)` in StepNav.onNext, `flow.submit` + `flow.formList` for SummaryStep/SuccessStep, `flow.reset()`; what the hook does not own reads through its door `flow.port` — availability `useOccupancy(flow.port, '<entity>', { resource })`, a count `useRecordCount(flow.port, …)` — never import servicePort next to the hook. Options: `steps` (field → step), `items` (how a hit reads, per pick: kategorie), `initial`, `messages`. The hook's docblock in .lane-context.md shows the exact call. Never import servicePort, useStepForm, useJourneySubmit, useRecordSearch or useDashboardData in this page — check-intents refuses a page that uses the hook and any of them.\n\n## Steps (in this order)\n1. Aktive Kategorie auswählen\n2. Titel und Position auf der Karte erfassen\n3. Adresse mit Straße, Hausnummer, Postleitzahl und Ort ergänzen\n4. Beschreibung, Notizen und Entdeckungsdatum eintragen\n5. Optional Namen und E-Mail des Melders angeben\n\n## Schreibliste — the ONLY writes this flow makes (the gate compares your plan steps with this list)\n- creates `standorte`:\n    - `titel`: the user enters it (bind it through the layer: form.field/…)\n    - `kategorie`: from the record the user picks in this flow\n    - `position`: the user enters it (bind it through the layer: form.field/…)\n    - `strasse`: the user enters it (bind it through the layer: form.field/…)\n    - `hausnummer`: the user enters it (bind it through the layer: form.field/…)\n    - `postleitzahl`: the user enters it (bind it through the layer: form.field/…)\n    - `ort`: the user enters it (bind it through the layer: form.field/…)\n    - `beschreibung`: the user enters it (bind it through the layer: form.field/…)\n    - `notizen`: the user enters it (bind it through the layer: form.field/…)\n    - `entdeckt_am`: the user enters it (bind it through the layer: form.field/…)\n    - `melder_vorname`: the user enters it (bind it through the layer: form.field/…)\n    - `melder_nachname`: the user enters it (bind it through the layer: form.field/…)\n    - `melder_email`: the user enters it (bind it through the layer: form.field/…)\n    - `bearbeitungsstatus`: fixed value `neu` — set it in the plan step's values, never ask\n\n## Reads\n- `kategorien` columns bezeichnung, beschreibung, erfassungshinweise\n\n## Success page\n- shows: `standorte.titel`, `standorte.kategorie`\n- next flows to offer: `meldung-pruefen`\n\n## Never write these — another flow or a tool owns them\n"
+    },
+    {
+      "slug": "meldung-pruefen",
+      "label": {
+        "de": "Meldung prüfen",
+        "en": "Review a report"
+      },
+      "description": "Das Team prüft eine neue Meldung, ergänzt Notizen und setzt sie auf Geprüft.",
+      "priority": "must",
+      "writes": [
+        {
+          "entity": "standorte",
+          "op": "update",
+          "when": "always",
+          "fields": {
+            "notizen": "user",
+            "bearbeitungsstatus": "fixed:geprueft"
+          },
+          "multiple": false,
+          "needs": {},
+          "defaults": []
+        }
+      ],
+      "required": [],
+      "brief": "# Flow `meldung-pruefen` — Meldung prüfen\nDas Team prüft eine neue Meldung, ergänzt Notizen und setzt sie auf Geprüft.\n\n## Your hook — import it, never rebuild what it owns\n`import { useMeldungPruefenFlow } from '@/lib/journey/flows/MeldungPruefen';` — generated from the Schreibliste below. It OWNS the form(s), one record search per picked field (columns and filter from the plan) and the submit plan with every fixed and derived value. You compose: `flow.forms.<entity>` for <Bound>/<Field>, `{...flow.picks.<field>.select} {...flow.pick('<field>')}` (or `flow.pickMany` for a multi pick) for <EntitySelectStep>, `flow.validateStep(n)` in StepNav.onNext, `flow.submit` + `flow.formList` for SummaryStep/SuccessStep, `flow.reset()`; what the hook does not own reads through its door `flow.port` — availability `useOccupancy(flow.port, '<entity>', { resource })`, a count `useRecordCount(flow.port, …)` — never import servicePort next to the hook. Options: `steps` (field → step), `items` (how a hit reads, per pick), `initial`, `messages`. The hook's docblock in .lane-context.md shows the exact call. This flow CHANGES a record of `standorte`: `{...flow.picks.standorte.select} {...flow.pick('standorte')}` picks it, the hook prefills the form with its current values and updates THAT record — never a create step, never a list from useDashboardData. Never import servicePort, useStepForm, useJourneySubmit, useRecordSearch or useDashboardData in this page — check-intents refuses a page that uses the hook and any of them.\n\n## Steps (in this order)\n1. Neue Meldung aus den ungeprüften Standorten auswählen\n2. Angaben ansehen und bei Bedarf Notizen ergänzen\n3. Als geprüft markieren\n\n## Schreibliste — the ONLY writes this flow makes (the gate compares your plan steps with this list)\n- updates `standorte`:\n    - `notizen`: the user enters it (bind it through the layer: form.field/…)\n    - `bearbeitungsstatus`: fixed value `geprueft` — set it in the plan step's values, never ask\n\n## Reads\n- `standorte` columns titel, kategorie, position, ort, beschreibung, notizen, entdeckt_am\n\n## Success page\n- the success page offers the way back — `undo={flow.undo}` on <SuccessStep>: „Prüfung zurücknehmen“ sets bearbeitungsstatus=neu\n- shows: `standorte.titel`, `standorte.bearbeitungsstatus`\n- next flows to offer: `standort-melden`\n\n## Never write these — another flow or a tool owns them\n- `standorte.titel` (owner: intent `standort-melden`)\n- `standorte.kategorie` (owner: intent `standort-melden`)\n- `standorte.position` (owner: intent `standort-melden`)\n- `standorte.strasse` (owner: intent `standort-melden`)\n- `standorte.hausnummer` (owner: intent `standort-melden`)\n- `standorte.postleitzahl` (owner: intent `standort-melden`)\n- `standorte.ort` (owner: intent `standort-melden`)\n- `standorte.beschreibung` (owner: intent `standort-melden`)\n- `standorte.entdeckt_am` (owner: intent `standort-melden`)\n- `standorte.melder_vorname` (owner: intent `standort-melden`)\n- `standorte.melder_nachname` (owner: intent `standort-melden`)\n- `standorte.melder_email` (owner: intent `standort-melden`)\n"
+    },
+    {
+      "slug": "standort-veraltet-markieren",
+      "label": {
+        "de": "Standort als veraltet markieren",
+        "en": "Mark a location as outdated"
+      },
+      "description": "Das Team markiert einen Standort, der nicht mehr existiert oder nicht mehr stimmt, als veraltet.",
+      "priority": "nice",
+      "writes": [
+        {
+          "entity": "standorte",
+          "op": "update",
+          "when": "always",
+          "fields": {
+            "notizen": "user",
+            "bearbeitungsstatus": "fixed:veraltet"
+          },
+          "multiple": false,
+          "needs": {},
+          "defaults": []
+        }
+      ],
+      "required": [],
+      "brief": "# Flow `standort-veraltet-markieren` — Standort als veraltet markieren\nDas Team markiert einen Standort, der nicht mehr existiert oder nicht mehr stimmt, als veraltet.\n\n## Your hook — import it, never rebuild what it owns\n`import { useStandortVeraltetMarkierenFlow } from '@/lib/journey/flows/StandortVeraltetMarkieren';` — generated from the Schreibliste below. It OWNS the form(s), one record search per picked field (columns and filter from the plan) and the submit plan with every fixed and derived value. You compose: `flow.forms.<entity>` for <Bound>/<Field>, `{...flow.picks.<field>.select} {...flow.pick('<field>')}` (or `flow.pickMany` for a multi pick) for <EntitySelectStep>, `flow.validateStep(n)` in StepNav.onNext, `flow.submit` + `flow.formList` for SummaryStep/SuccessStep, `flow.reset()`; what the hook does not own reads through its door `flow.port` — availability `useOccupancy(flow.port, '<entity>', { resource })`, a count `useRecordCount(flow.port, …)` — never import servicePort next to the hook. Options: `steps` (field → step), `items` (how a hit reads, per pick), `initial`, `messages`. The hook's docblock in .lane-context.md shows the exact call. This flow CHANGES a record of `standorte`: `{...flow.picks.standorte.select} {...flow.pick('standorte')}` picks it, the hook prefills the form with its current values and updates THAT record — never a create step, never a list from useDashboardData. Never import servicePort, useStepForm, useJourneySubmit, useRecordSearch or useDashboardData in this page — check-intents refuses a page that uses the hook and any of them.\n\n## Steps (in this order)\n1. Geprüften Standort auswählen\n2. Grund in den Notizen festhalten\n3. Als veraltet markieren\n\n## Schreibliste — the ONLY writes this flow makes (the gate compares your plan steps with this list)\n- updates `standorte`:\n    - `notizen`: the user enters it (bind it through the layer: form.field/…)\n    - `bearbeitungsstatus`: fixed value `veraltet` — set it in the plan step's values, never ask\n\n## Reads\n- `standorte` columns titel, kategorie, ort, notizen\n\n## Success page\n- the success page offers the way back — `undo={flow.undo}` on <SuccessStep>: „Markierung zurücknehmen“ sets bearbeitungsstatus=geprueft\n- shows: `standorte.titel`, `standorte.bearbeitungsstatus`\n- next flows to offer: `meldung-pruefen`\n\n## Never write these — another flow or a tool owns them\n- `standorte.titel` (owner: intent `standort-melden`)\n- `standorte.kategorie` (owner: intent `standort-melden`)\n- `standorte.position` (owner: intent `standort-melden`)\n- `standorte.strasse` (owner: intent `standort-melden`)\n- `standorte.hausnummer` (owner: intent `standort-melden`)\n- `standorte.postleitzahl` (owner: intent `standort-melden`)\n- `standorte.ort` (owner: intent `standort-melden`)\n- `standorte.beschreibung` (owner: intent `standort-melden`)\n- `standorte.entdeckt_am` (owner: intent `standort-melden`)\n- `standorte.melder_vorname` (owner: intent `standort-melden`)\n- `standorte.melder_nachname` (owner: intent `standort-melden`)\n- `standorte.melder_email` (owner: intent `standort-melden`)\n"
+    }
+  ],
+  "public_pages": [
+    {
+      "slug": "standort-melden",
+      "purpose": "Melder tragen einen entdeckten Standort ein: sie wählen eine aktive Kategorie, geben Titel, Position auf der Karte, Adresse, Beschreibung, Notizen, Entdeckungsdatum und optional Namen und E-Mail für Rückfragen an. Der Status wird vom System auf Neu gesetzt. Die Seite zeigt die aktiven Kategorien mit ihren Erfassungshinweisen.",
+      "designed": false,
+      "publish": true,
+      "lists": [
+        {
+          "entity": "kategorien",
+          "columns": [
+            "bezeichnung",
+            "beschreibung",
+            "erfassungshinweise"
+          ],
+          "filter": {
+            "mode": "all",
+            "conditions": [
+              {
+                "field": "status",
+                "op": "eq",
+                "value": "aktiv"
+              }
+            ]
+          },
+          "max_records": null
+        }
+      ],
+      "creates": [
+        {
+          "entity": "standorte",
+          "fields": {
+            "titel": "user",
+            "kategorie": "picked",
+            "position": "user",
+            "strasse": "user",
+            "hausnummer": "user",
+            "postleitzahl": "user",
+            "ort": "user",
+            "beschreibung": "user",
+            "notizen": "user",
+            "entdeckt_am": "user",
+            "melder_vorname": "user",
+            "melder_nachname": "user",
+            "melder_email": "user"
+          },
+          "fixed": {
+            "bearbeitungsstatus": "neu"
+          }
+        }
+      ],
+      "visitor_fields": [],
+      "page_sets": [],
+      "record_key": {},
+      "editable": {},
+      "edit_own": false,
+      "link_param": null,
+      "door_per_record": null,
+      "vote": null,
+      "entry": null,
+      "brief": "# Public page `standort-melden`\nMelder tragen einen entdeckten Standort ein: sie wählen eine aktive Kategorie, geben Titel, Position auf der Karte, Adresse, Beschreibung, Notizen, Entdeckungsdatum und optional Namen und E-Mail für Rückfragen an. Der Status wird vom System auf Neu gesetzt. Die Seite zeigt die aktiven Kategorien mit ihren Erfassungshinweisen.\n\n## Lists (declare exactly these in the surface)\n- `kategorien`: columns `bezeichnung`, `beschreibung`, `erfassungshinweise`, filter {\"mode\": \"all\", \"conditions\": [{\"field\": \"status\", \"op\": \"eq\", \"value\": \"aktiv\"}]}\n\n## Creates (declare exactly these in the surface)\n- `standorte`: visitor fields `titel`, `kategorie`, `position`, `strasse`, `hausnummer`, `postleitzahl`, `ort`, `beschreibung`, `notizen`, `entdeckt_am`, `melder_vorname`, `melder_nachname`, `melder_email`; preset_fields {\"bearbeitungsstatus\": \"neu\"}\n\n## Availability — mechanical, write nothing for it\nA picker (`useRecordSearch`) never offers a record another record already takes (a booked slot) — the layer leaves it out. To SHOW booked periods, call `useOccupancy(port, '<entity>')` and hand `blocked` to AvailabilityRangePicker; the integration gives the page exactly that read (dates or the reference, never who booked). Never declare a list of bookings with names or contacts to work availability out yourself.\n\nPublish: never from here — every page starts as a draft; the owner publishes it under Verwaltung → Öffentliche Seiten after the build (the plan wishes it published)\n"
+    }
+  ],
+  "tools": [
+    {
+      "id": "melder-email-bereinigen",
+      "purpose": "Bei neuen Standorten ohne Namen des Melders wird die E-Mail für Rückfragen geleert, damit keine anonyme Adresse ohne Zuordnung gespeichert bleibt."
+    }
+  ],
+  "covered_by_platform": [
+    {
+      "wish": "Die Zwecke sollen in einem Bereich gepflegt werden können",
+      "feature": "record_form"
+    },
+    {
+      "wish": "Regionales Verzeichnis durchsuchen und filtern",
+      "feature": "search_filter"
+    },
+    {
+      "wish": "Verzeichnis als Tabelle exportieren",
+      "feature": "csv_json_export"
+    },
+    {
+      "wish": "Anzahl Standorte je Kategorie sehen",
+      "feature": "distribution_view"
+    }
+  ],
+  "ownership": {
+    "standorte": {
+      "titel": "intent:standort-melden",
+      "kategorie": "intent:standort-melden",
+      "position": "intent:standort-melden",
+      "strasse": "intent:standort-melden",
+      "hausnummer": "intent:standort-melden",
+      "postleitzahl": "intent:standort-melden",
+      "ort": "intent:standort-melden",
+      "beschreibung": "intent:standort-melden",
+      "notizen": "intent:standort-veraltet-markieren",
+      "entdeckt_am": "intent:standort-melden",
+      "melder_vorname": "intent:standort-melden",
+      "melder_nachname": "intent:standort-melden",
+      "melder_email": "intent:standort-melden",
+      "bearbeitungsstatus": "intent:standort-veraltet-markieren"
+    }
+  },
+  "dashboard": {
+    "focus": [
+      "Neue, noch ungeprüfte Standorte",
+      "Standorte je Kategorie",
+      "Zuletzt gemeldete Standorte",
+      "Aktive und inaktive Kategorien"
+    ],
+    "hints": [
+      "Neue Meldungen mit Status Neu zuerst zeigen",
+      "Standorte mit Position auf einer Karte darstellen"
+    ],
+    "views": [],
+    "writes": [],
+    "wishes": []
+  }
+}

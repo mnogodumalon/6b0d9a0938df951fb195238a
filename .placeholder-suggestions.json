@@ -1,0 +1,21 @@
+{
+  "KategorienDialog.tsx": {
+    "bezeichnung": "z. B. Spielplätze",
+    "beschreibung": "Worum geht es in der Kategorie?",
+    "erfassungshinweise": "Hinweise für die Erfassung"
+  },
+  "StandorteDialog.tsx": {
+    "titel": "z. B. Skatepark Nord",
+    "kategorie": "Welche Kategorie?",
+    "strasse": "z. B. Hauptstraße",
+    "hausnummer": "z. B. 12a",
+    "postleitzahl": "z. B. 10115",
+    "ort": "z. B. Berlin",
+    "beschreibung": "Was macht den Ort besonders?",
+    "notizen": "Interne Hinweise",
+    "entdeckt_am": "Wann wurde er entdeckt?",
+    "melder_vorname": "z. B. Anna",
+    "melder_nachname": "z. B. Müller",
+    "melder_email": "z. B. anna@beispiel.de"
+  }
+}
