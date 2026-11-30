@@ -19,6 +19,10 @@ const IntentFields = lazy(() => import('@/pages/IntentFields'));
 const IntentsAdmin = lazy(() => import('@/pages/IntentsAdmin'));
 const AppMap = lazy(() => import('@/pages/AppMap'));
 // <custom:imports>
+const IntentStandortMeldenPage = lazy(() => import('@/pages/intents/StandortMeldenPage'));
+import { DashboardSkeleton } from '@/components/DashboardStates';
+const IntentMeldungPruefenPage = lazy(() => import('@/pages/intents/MeldungPruefenPage'));
+const IntentStandortVeraltetMarkierenPage = lazy(() => import('@/pages/intents/StandortVeraltetMarkierenPage'));
 // </custom:imports>
 
 // Lazy: public pages live outside <Layout> and only load on /#/public/:slug —
@@ -108,6 +112,9 @@ export default function App() {
                 <Route path="verwaltung/oeffentliche-seiten" element={<PublicPagesAdmin />} />
                 <Route path="verwaltung/oeffentliche-seiten/:slug/felder" element={<PublicPageFields />} />
                 {/* <custom:routes> */}
+                <Route path="intents/standort-melden" element={<Suspense fallback={<DashboardSkeleton />}><IntentStandortMeldenPage /></Suspense>} />
+                <Route path="intents/meldung-pruefen" element={<Suspense fallback={<DashboardSkeleton />}><IntentMeldungPruefenPage /></Suspense>} />
+                <Route path="intents/standort-veraltet-markieren" element={<Suspense fallback={<DashboardSkeleton />}><IntentStandortVeraltetMarkierenPage /></Suspense>} />
                 {/* </custom:routes> */}
                 {/* An unknown hash (a bookmark from before a rebuild renamed the
                     flows, a mistyped link) must not be a blank page. */}
